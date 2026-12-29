@@ -28,6 +28,7 @@ import {
   fmtCost,
 } from './media.jsx';
 import { useChats, useMessages, useRuns, replying } from './chats.js';
+import { chatPlan } from './chatPlan.js';
 import { newAnswers } from './chatAnswers.js';
 import { LOGO } from '../data/icons.js';
 import { BIG_MODEL } from '../../server/models.js';
@@ -916,11 +917,12 @@ function PlanCard({
         )}
       </div>
     );
+  const card = chatPlan(bridge, m, plan, uploads, ask);
   return (
     <div className="lv-plan lv-chat-plan">
       <PlanBody
-        plan={[]}
-        rowsFor={(refs) => bridge.current.rowsFor(m, [], uploads, refs)}
+        plan={card.plan}
+        rowsFor={card.rowsFor}
         recent={bridge.current.recent}
         onUpload={bridge.current.uploadOne}
         blockedBy={bridge.current.blocked}
@@ -960,17 +962,7 @@ function PlanCard({
           onGo?.(m.id, go);
           setBusy(true);
           try {
-            await bridge.current.apply(
-              m,
-              [],
-              uploads,
-              choice,
-              keep,
-              go,
-              refs,
-              ask,
-              auto,
-            );
+            await card.apply(choice, keep, go, refs, auto);
           } finally {
             setBusy(false);
           }
